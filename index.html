@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>StegoWeb - prototype</title>
+</head>
+<body>
+  <h1>StegoWeb — prototype</h1>
+
+  <h2>Embed into Image</h2>
+  <form id="embed-image-form" enctype="multipart/form-data">
+    <input type="file" name="file" accept="image/*" required><br>
+    Secret: <input type="text" name="secret" required><br>
+    Password: <input type="password" name="password" required><br>
+    <button type="submit">Embed & Download</button>
+  </form>
+
+  <h2>Extract from Image</h2>
+  <form id="extract-image-form" enctype="multipart/form-data">
+    <input type="file" name="file" accept="image/*" required><br>
+    Password: <input type="password" name="password" required><br>
+    <button type="submit">Extract</button>
+  </form>
+  <pre id="result"></pre>
+
+<script>
+document.getElementById('embed-image-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const res = await fetch('/api/embed-image', {method:'POST', body: form});
+  if (!res.ok) {
+    const j = await res.json();
+    alert('Error: ' + (j.error || res.status));
+    return;
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stego.png';
+  a.click();
+};
+
+document.getElementById('extract-image-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const res = await fetch('/api/extract-image', {method:'POST', body: form});
+  const j = await res.json();
+  document.getElementById('result').textContent = JSON.stringify(j, null, 2);
+};
+</script>
+</body>
+</html>
